@@ -1,0 +1,38 @@
+[Unit]
+Description=sicherissicher - anonymes Awareness-Meldetool
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sis
+Group=sis
+WorkingDirectory=/opt/sicherissicher
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+
+# --- Haertung -------------------------------------------------------------
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+# Nur diese beiden Pfade duerfen beschrieben werden.
+ReadWritePaths=/opt/sicherissicher/data
+
+# Logs: keine Request-Logs, aber Start-/Fehlermeldungen
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sicherissicher
+
+[Install]
+WantedBy=multi-user.target

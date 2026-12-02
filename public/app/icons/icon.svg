@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Melden">
+  <rect width="512" height="512" rx="112" fill="#1b1d22"/>
+  <path d="M150 168h212a34 34 0 0 1 34 34v116a34 34 0 0 1-34 34H252l-64 54v-54h-38a34 34 0 0 1-34-34V202a34 34 0 0 1 34-34z"
+        fill="none" stroke="#8fa6d8" stroke-width="20" stroke-linejoin="round"/>
+  <circle cx="212" cy="260" r="13" fill="#8fa6d8"/>
+  <circle cx="256" cy="260" r="13" fill="#8fa6d8"/>
+  <circle cx="300" cy="260" r="13" fill="#8fa6d8"/>
+</svg>

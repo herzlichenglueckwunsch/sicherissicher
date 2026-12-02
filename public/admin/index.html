@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Awareness Backend</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#101319">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Awareness">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<link rel="icon" href="/admin/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/admin/icons/icon-180.png">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body class="login-page">
+
+<main class="login-wrap">
+  <h1>Awareness Backend</h1>
+
+  <form id="loginForm" class="card" autocomplete="on">
+    <div class="field">
+      <label for="username">Benutzername</label>
+      <input type="text" id="username" name="username" autocomplete="username" required autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="password">Passwort</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+    </div>
+    <p id="loginError" class="error" hidden></p>
+    <button type="submit" id="loginBtn" class="btn-primary">Anmelden</button>
+  </form>
+
+  <!-- Onboarding: erklaert die iOS-Eigenheit, BEVOR es drauf ankommt -------->
+  <section class="card subtle" id="onboarding">
+    <h2>Einmal einrichten - vor der Schicht, nicht im Notfall</h2>
+    <ol class="steps">
+      <li>
+        <strong>App installieren.</strong>
+        <span class="os">iPhone/iPad:</span> in Safari oeffnen, Teilen-Symbol, "Zum Home-Bildschirm".
+        <span class="os">Android:</span> Chrome-Menue, "App installieren".
+      </li>
+      <li>
+        <strong>Diese App vom Home-Bildschirm starten</strong> - nicht aus dem Browser-Tab.
+      </li>
+      <li>
+        <strong>Anmelden und Push erlauben</strong>, wenn gefragt wird. Danach im Dashboard
+        unter "Einstellungen" einmal <em>Test-Push</em> druecken.
+      </li>
+    </ol>
+    <p class="hint warnbox">
+      <strong>Wichtig fuer iPhone:</strong> Push-Benachrichtigungen funktionieren auf iOS
+      nur, wenn die App ueber "Zum Home-Bildschirm" installiert wurde (ab iOS 16.4) und
+      von dort gestartet wird. Im normalen Safari-Tab kommt nie eine Push-Meldung an.
+      Richtet das bitte vorher ein - mitten in einer Notfallsituation ist der falsche
+      Moment, das zu merken. SMS kommt unabhaengig davon an, wenn eine Nummer hinterlegt ist.
+    </p>
+    <p class="hint" id="modeHint"></p>
+  </section>
+</main>
+
+<script src="/admin/login.js" defer></script>
+</body>
+</html>

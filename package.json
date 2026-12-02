@@ -1,0 +1,38 @@
+{
+  "name": "sicherissicher",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Anonymes Awareness-Meldetool (PWA) - oeffentliche Meldeseite + Admin-Backend",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "setup": "node scripts/setup.js",
+    "keys": "node scripts/generate-keys.js",
+    "icons": "node scripts/generate-icons.js",
+    "admin:add": "node scripts/admin-add.js",
+    "admin:passwd": "node scripts/admin-passwd.js",
+    "selftest": "node scripts/selftest.js && node scripts/selftest-relay.js && node scripts/selftest-alarm.js",
+    "selftest:app": "node scripts/selftest.js",
+    "selftest:relay": "node scripts/selftest-relay.js",
+    "doctor": "node scripts/doctor.js",
+    "doctor:online": "node scripts/doctor.js --online",
+    "selftest:alarm": "node scripts/selftest-alarm.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "busboy": "^1.6.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "imapflow": "^1.0.188",
+    "mailparser": "^3.7.2",
+    "nodemailer": "^6.10.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.34.2",
+    "web-push": "^3.6.7"
+  }
+}

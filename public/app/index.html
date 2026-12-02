@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Melden</title>
+<meta name="description" content="Meldeformular">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#1b1d22">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Melden">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<noscript>
+  <div class="card warn">
+    Diese Seite braucht JavaScript, um eine Meldung verschluesselt abzuschicken.
+    Bitte aktiviere es oder wende dich direkt an eine Person vom Awareness-Team.
+  </div>
+</noscript>
+
+<main id="app" class="wrap" hidden>
+
+  <header class="head">
+    <h1 id="title">Melden</h1>
+    <p id="intro" class="intro"></p>
+  </header>
+
+  <!-- Notfall ------------------------------------------------------------ -->
+  <section id="emergencyBox" class="card emergency" hidden>
+    <button type="button" id="emergencyBtn" class="btn-emergency">
+      <span id="emergencyLabel">Ich brauche JETZT Hilfe</span>
+    </button>
+    <p id="emergencyHint" class="hint"></p>
+  </section>
+
+  <!-- Notfall-Bestaetigung ------------------------------------------------ -->
+  <section id="emergencyConfirm" class="card danger" hidden>
+    <h2>Alarm ausloesen?</h2>
+    <p class="hint">Das Awareness-Team wird sofort per SMS und Push benachrichtigt.</p>
+    <label for="emMessage">Kurz: was ist los? (optional)</label>
+    <textarea id="emMessage" rows="2" maxlength="500" placeholder="z.B. Typ mit rotem Shirt bedraengt jemanden am Ausgang"></textarea>
+    <label for="emLocation">Wo bist du? (optional)</label>
+    <select id="emLocation"><option value="">- keine Angabe -</option></select>
+    <div class="row">
+      <button type="button" id="emCancel" class="btn-ghost">Abbrechen</button>
+      <button type="button" id="emSend" class="btn-emergency">Jetzt Alarm ausloesen</button>
+    </div>
+  </section>
+
+  <!-- Meldeformular ------------------------------------------------------- -->
+  <form id="form" class="card" autocomplete="off" novalidate>
+    <input type="hidden" id="formToken" name="formToken" value="">
+
+    <!-- Honeypot: fuer Menschen unsichtbar, Bots fuellen es aus -->
+    <div class="hp" aria-hidden="true">
+      <label for="website">Website (bitte leer lassen)</label>
+      <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+      <label for="email_confirm">E-Mail bestaetigen</label>
+      <input type="text" id="email_confirm" name="email_confirm" tabindex="-1" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label for="message">Was ist passiert? <span class="req">*</span></label>
+      <textarea id="message" name="message" rows="6" maxlength="8000" required
+        placeholder="Schreib so viel oder so wenig, wie du magst."></textarea>
+      <p class="hint">Pflichtfeld. Alles andere ist freiwillig.</p>
+    </div>
+
+    <div class="field" id="fieldLocation" hidden>
+      <label for="locationId">Wo war das?</label>
+      <select id="locationId" name="locationId"><option value="">- keine Angabe -</option></select>
+    </div>
+
+    <div class="field" id="fieldLocationText" hidden>
+      <label for="locationText">Ort (eigene Angabe)</label>
+      <input type="text" id="locationText" name="locationText" maxlength="120" placeholder="z.B. hinterer Gang">
+    </div>
+
+    <div class="field" id="fieldWhen" hidden>
+      <label for="whenText">Wann ungefaehr?</label>
+      <input type="text" id="whenText" name="whenText" maxlength="200" placeholder="z.B. gerade eben, oder gegen 1 Uhr">
+    </div>
+
+    <div class="field" id="fieldPerson" hidden>
+      <label for="personDescription">Beschreibung der Person</label>
+      <textarea id="personDescription" name="personDescription" rows="3" maxlength="3000"
+        placeholder="Kleidung, Groesse, Auffaelligkeiten - nur wenn du magst."></textarea>
+    </div>
+
+    <div class="field" id="fieldPhoto" hidden>
+      <label for="photos">Foto anhaengen</label>
+      <input type="file" id="photos" name="photos" accept="image/*" multiple>
+      <p class="hint">Standortdaten und andere versteckte Infos werden beim Hochladen entfernt.</p>
+      <ul id="photoList" class="filelist"></ul>
+    </div>
+
+    <div class="field" id="fieldContact" hidden>
+      <label for="contact">E-Mail fuer Rueckfragen <span class="opt">freiwillig</span></label>
+      <input type="email" id="contact" name="contact" maxlength="254" inputmode="email"
+        autocomplete="off" placeholder="nur wenn du antworten willst">
+      <p class="hint">
+        Deine Adresse wird verschluesselt gespeichert und dem Team nie angezeigt.
+        Antworten laufen ueber eine anonyme Weiterleitung. Du kannst das Feld leer lassen.
+      </p>
+    </div>
+
+    <p id="error" class="error" hidden></p>
+
+    <button type="submit" id="submit" class="btn-primary">Meldung absenden</button>
+    <p class="hint center" id="footerNote"></p>
+  </form>
+
+  <!-- Danke --------------------------------------------------------------- -->
+  <section id="done" class="card ok" hidden>
+    <h2 id="thanks">Danke. Deine Meldung ist angekommen.</h2>
+    <p class="hint">Falls du sie ansprechen willst, hier die Kennung:</p>
+    <p class="ref" id="doneRef"></p>
+    <p class="hint" id="doneContactNote" hidden>
+      Du hast eine E-Mail-Adresse hinterlassen. Wenn das Team antwortet, kommt die
+      Nachricht von einer Weiterleitungsadresse - du kannst direkt darauf antworten.
+    </p>
+    <button type="button" id="again" class="btn-ghost">Noch etwas melden</button>
+  </section>
+
+  <section id="install" class="card subtle" hidden>
+    <p class="hint">
+      Tipp: Du kannst diese Seite ueber das Teilen-Menue deines Browsers
+      ("Zum Home-Bildschirm") als App speichern.
+    </p>
+  </section>
+
+</main>
+
+<script src="/app.js" defer></script>
+</body>
+</html>

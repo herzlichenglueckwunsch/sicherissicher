@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Awareness Backend</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#101319">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Awareness">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<link rel="icon" href="/admin/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/admin/icons/icon-180.png">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<div id="offlineBar" class="offline-bar" hidden>Offline - du siehst den zuletzt geladenen Stand.</div>
+
+<header class="topbar">
+  <div class="topbar-main">
+    <strong class="brand">Awareness</strong>
+    <span id="liveDot" class="dot" title="Verbindung"></span>
+    <span id="counts" class="counts"></span>
+  </div>
+  <div class="topbar-actions">
+    <button type="button" id="refreshBtn" class="icon-btn" title="Neu laden">&#8635;</button>
+    <button type="button" id="logoutBtn" class="icon-btn" title="Abmelden">&#9099;</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button type="button" class="tab active" data-tab="reports">Meldungen <span id="tabBadge" class="badge" hidden>0</span></button>
+  <button type="button" class="tab" data-tab="team">Team</button>
+  <button type="button" class="tab" data-tab="settings">Einstellungen</button>
+  <button type="button" class="tab" data-tab="log">Log</button>
+</nav>
+
+<main class="main">
+
+<!-- ================================================================ MELDUNGEN -->
+<section class="panel" id="panel-reports">
+  <div class="filters">
+    <select id="fStatus" class="mini">
+      <option value="">Alle Status</option>
+      <option value="new">Neu</option>
+      <option value="in_progress">In Bearbeitung</option>
+      <option value="escalated">Eskaliert</option>
+      <option value="done">Erledigt</option>
+    </select>
+    <select id="fLocation" class="mini"><option value="">Alle Orte</option></select>
+    <select id="fEntity" class="mini"><option value="">Alle Verknuepfungen</option></select>
+    <label class="check mini"><input type="checkbox" id="fUnread"> nur ungelesen</label>
+  </div>
+
+  <div id="reportList" class="list"></div>
+  <p id="reportEmpty" class="empty" hidden>Keine Meldungen, die zu diesem Filter passen.</p>
+</section>
+
+<!-- ===================================================================== TEAM -->
+<section class="panel" id="panel-team" hidden>
+
+  <div class="card">
+    <h2>Wer ist gerade im Dienst</h2>
+    <p class="hint">Im Notfall gehen SMS und Push nur an diese Personen.</p>
+    <div id="personList" class="list compact"></div>
+  </div>
+
+  <details class="card">
+    <summary>Person hinzufuegen</summary>
+    <div class="field"><label for="pName">Name</label><input type="text" id="pName" maxlength="80"></div>
+    <div class="field">
+      <label for="pPhone">Telefonnummer fuer SMS</label>
+      <input type="tel" id="pPhone" maxlength="40" placeholder="+49170...">
+      <p class="hint">International mit +. Wird verschluesselt gespeichert, im Backend nur als "...1234" sichtbar.</p>
+    </div>
+    <div class="field">
+      <label for="pAdmin">Mit Admin-Konto verknuepfen (fuer Push)</label>
+      <select id="pAdmin"><option value="">- kein Konto -</option></select>
+    </div>
+    <button type="button" id="pAdd" class="btn-primary">Person anlegen</button>
+  </details>
+
+  <div class="card">
+    <h2>Schichten</h2>
+    <div class="field">
+      <label for="sPersons">Personen</label>
+      <select id="sPersons" multiple size="5"></select>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="sStart">Von</label><input type="datetime-local" id="sStart"></div>
+      <div class="field"><label for="sEnd">Bis</label><input type="datetime-local" id="sEnd"></div>
+    </div>
+    <div class="field"><label for="sLabel">Bezeichnung (optional)</label><input type="text" id="sLabel" maxlength="80" placeholder="z.B. Samstag Spaetschicht"></div>
+    <button type="button" id="sAdd" class="btn-primary">Schicht eintragen</button>
+    <div id="shiftList" class="list compact"></div>
+  </div>
+
+  <div class="card danger-soft">
+    <h2>Alarm testen</h2>
+    <p class="hint">Schickt eine als TEST markierte SMS und Push an alle, die jetzt im Dienst sind. Kostet echte SMS-Gebuehren.</p>
+    <button type="button" id="alarmTest" class="btn-danger">Test-Alarm ausloesen</button>
+    <pre id="alarmResult" class="result" hidden></pre>
+  </div>
+</section>
+
+<!-- ============================================================= EINSTELLUNGEN -->
+<section class="panel" id="panel-settings" hidden>
+
+  <div class="card">
+    <h2>Benachrichtigungen auf diesem Geraet</h2>
+    <p id="pushState" class="hint"></p>
+    <div class="row">
+      <button type="button" id="pushEnable" class="btn-primary">Push aktivieren</button>
+      <button type="button" id="pushTest" class="btn-ghost">Test-Push</button>
+    </div>
+    <p class="hint" id="pushIosHint"></p>
+  </div>
+
+  <div class="card">
+    <h2>Selbstcheck: ist dieses Geraet einsatzbereit?</h2>
+    <p class="hint">Prueft, was nur auf dem Geraet selbst pruefbar ist. Vor jeder Schicht einmal draufschauen.</p>
+    <div id="pwaCheck" class="checklist"></div>
+    <button type="button" id="pwaRecheck" class="btn-ghost">Erneut pruefen</button>
+  </div>
+
+  <div class="card">
+    <h2>Oeffentliche Seite: Felder ein- und ausblenden</h2>
+    <p class="hint">Aenderungen sind sofort live.</p>
+    <div id="flagList" class="flaglist"></div>
+  </div>
+
+  <div class="card">
+    <h2>Texte der Meldeseite</h2>
+    <div id="textList"></div>
+    <button type="button" id="saveTexts" class="btn-primary">Texte speichern</button>
+  </div>
+
+  <div class="card">
+    <h2>Orte fuer das Dropdown</h2>
+    <div id="locationList" class="list compact"></div>
+    <div class="row">
+      <input type="text" id="newLocation" maxlength="80" placeholder="Neuer Ort">
+      <button type="button" id="addLocation" class="btn-ghost">Hinzufuegen</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Aufbewahrung</h2>
+    <div class="field">
+      <label for="retention">Meldungen automatisch loeschen nach (Tagen)</label>
+      <input type="number" id="retention" min="0" max="3650" step="1">
+      <p class="hint">0 = nie automatisch loeschen. Betrifft Text, Fotos, Notizen und den Nachrichten-Thread.</p>
+    </div>
+    <div class="field">
+      <label for="maxPhotos">Max. Fotos pro Meldung</label>
+      <input type="number" id="maxPhotos" min="0" max="6" step="1">
+    </div>
+    <button type="button" id="saveOps" class="btn-primary">Speichern</button>
+  </div>
+
+  <div class="card">
+    <h2>Kostenschutz SMS</h2>
+    <p class="hint" id="smsBudgetUsage"></p>
+    <div class="field">
+      <label for="smsDailyLimit">Max. SMS-Versuche pro Tag</label>
+      <input type="number" id="smsDailyLimit" min="0" max="2000" step="1">
+      <p class="hint">
+        Schuetzt das Twilio-Guthaben, falls jemand den Notfall-Button missbraucht.
+        Push geht davon unberuehrt immer raus. 0 = kein Limit.
+        Setzt sich taeglich um Mitternacht (UTC) zurueck.
+      </p>
+    </div>
+    <button type="button" id="saveSmsLimit" class="btn-primary">Speichern</button>
+  </div>
+
+  <div class="card">
+    <h2>QR-Code fuer die Meldeseite</h2>
+    <p class="hint" id="qrUrl"></p>
+    <div id="qrBox" class="qrbox"></div>
+    <a id="qrDownload" class="btn-ghost link" href="/admin/api/qr?format=png" download>QR als PNG laden</a>
+  </div>
+
+  <div class="card">
+    <h2>Export</h2>
+    <p class="hint">Enthaelt Meldungstexte, aber niemals Kontaktadressen.</p>
+    <div class="row">
+      <a class="btn-ghost link" href="/admin/api/export?format=csv">CSV</a>
+      <a class="btn-ghost link" href="/admin/api/export?format=json">JSON</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Konten</h2>
+    <div id="adminList" class="list compact"></div>
+    <details id="adminAddBox">
+      <summary>Konto anlegen (nur Owner)</summary>
+      <div class="field"><label for="aUser">Benutzername</label><input type="text" id="aUser" maxlength="40" autocapitalize="off" spellcheck="false"></div>
+      <div class="field"><label for="aName">Anzeigename</label><input type="text" id="aName" maxlength="80"></div>
+      <div class="field"><label for="aPass">Startpasswort (min. 12 Zeichen)</label><input type="text" id="aPass" maxlength="200"></div>
+      <div class="field">
+        <label for="aRole">Rolle</label>
+        <select id="aRole"><option value="admin">Admin</option><option value="owner">Owner</option></select>
+      </div>
+      <button type="button" id="aAdd" class="btn-primary">Anlegen</button>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>Eigenes Passwort aendern</h2>
+    <div class="field"><label for="cpCurrent">Aktuelles Passwort</label><input type="password" id="cpCurrent" autocomplete="current-password"></div>
+    <div class="field"><label for="cpNext">Neues Passwort (min. 12 Zeichen)</label><input type="password" id="cpNext" autocomplete="new-password"></div>
+    <button type="button" id="cpSave" class="btn-ghost">Aendern</button>
+  </div>
+
+  <div class="card">
+    <h2>Systemstatus</h2>
+    <div id="statusBox" class="kv"></div>
+    <p class="hint">Die Pruefungen verschicken nichts und kosten nichts.</p>
+    <div class="row">
+      <button type="button" id="checkSmtp" class="btn-ghost">E-Mail-Versand</button>
+      <button type="button" id="checkImap" class="btn-ghost">Postfach</button>
+      <button type="button" id="checkTwilio" class="btn-ghost">Twilio</button>
+      <button type="button" id="fetchImap" class="btn-ghost">Jetzt abrufen</button>
+    </div>
+    <pre id="checkResult" class="result" hidden></pre>
+  </div>
+</section>
+
+<!-- ====================================================================== LOG -->
+<section class="panel" id="panel-log" hidden>
+  <div class="card">
+    <h2>Audit-Log</h2>
+    <p class="hint">Wer hat wann was gemacht. Ohne IP-Adressen.</p>
+    <div id="auditList" class="list compact"></div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================================================ DETAIL-ANSICHT -->
+<div id="detailBackdrop" class="backdrop" hidden></div>
+<aside id="detail" class="detail" hidden aria-label="Meldung">
+  <div class="detail-head">
+    <div>
+      <span id="dRef" class="ref"></span>
+      <span id="dKind" class="pill"></span>
+    </div>
+    <button type="button" id="dClose" class="icon-btn" title="Schliessen">&#10005;</button>
+  </div>
+  <div id="detailBody" class="detail-body"></div>
+</aside>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="/admin/admin.js" defer></script>
+</body>
+</html>
